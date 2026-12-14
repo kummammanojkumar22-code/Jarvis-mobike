@@ -1,73 +1,92 @@
 
-const chat = document.getElementById('chat');
-const input = document.getElementById('msg');
-const sendButton = document.getElementById('send');
+const chat = document.getElementById("chat");
+const input = document.getElementById("msg");
+const sendButton = document.getElementById("send");
 
 async function sendMessage() {
-    const t = input.value.trim();
+    const message = input.value.trim();
 
-    if (!t) return;
+    if (message === "") return;
 
-    add('YOU: ' + t, 'user');
-    input.value = '';
+    addMessage("YOU: " + message, "user");
+    input.value = "";
 
-    const loadingMessage = add('J.A.R.V.I.S: Thinking...', 'ai');
+    const replyElement = addMessage(
+        "J.A.R.V.I.S: Thinking...",
+        "ai"
+    );
 
     sendButton.disabled = true;
 
     try {
-        const response = await fetch('http://localhost:11434/api/chat', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: 'qwen2.5:0.5b',
-                messages: [
-                    {
-                        role: 'system',
-                        content: 'You are J.A.R.V.I.S, a helpful AI assistant. Address the user as Boss. Give clear and useful answers.'
-                    },
-                    {
-                        role: 'user',
-                        content: t
-                    }
-                ],
-                stream: false
-            })
-        });
+        const response = await fetch(
+            "http://127.0.0.1:11434/api/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "qwen2.5:0.5b",
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are J.A.R.V.I.S, a helpful personal AI assistant. Address the user as Boss. Give clear and accurate answers."
+                        },
+                        {
+                            role: "user",
+                            content: message
+                        }
+                    ],
+                    stream: false
+                })
+            }
+        );
 
         if (!response.ok) {
-            throw new Error('Ollama API error: ' + response.status);
+            throw new Error(
+                "HTTP Error: " + response.status
+            );
         }
 
         const data = await response.json();
 
-        loadingMessage.innerText =
-            'J.A.R.V.I.S: ' + data.message.content;
+        if (!data.message || !data.message.content) {
+            throw new Error("Empty response from Ollama.");
+        }
+
+        replyElement.innerText =
+            "J.A.R.V.I.S: " + data.message.content;
 
     } catch (error) {
-        loadingMessage.innerText =
-            'J.A.R.V.I.S: Unable to connect to local AI. Make sure Ollama is running.';
-        console.error(error);
+
+        console.error("JARVIS Error:", error);
+
+        replyElement.innerText =
+            "J.A.R.V.I.S: Connection failed - " + error.message;
+
+    } finally {
+        sendButton.disabled = false;
+        chat.scrollTop = chat.scrollHeight;
     }
-
-    sendButton.disabled = false;
 }
 
-function add(text, who) {
-    const d = document.createElement('div');
-    d.className = 'msg ' + who;
-    d.innerText = text;
-    chat.appendChild(d);
+function addMessage(text, type) {
+    const div = document.createElement("div");
+
+    div.className = "msg " + type;
+    div.innerText = text;
+
+    chat.appendChild(div);
     chat.scrollTop = chat.scrollHeight;
-    return d;
+
+    return div;
 }
 
-sendButton.onclick = sendMessage;
+sendButton.addEventListener("click", sendMessage);
 
-input.addEventListener('keydown', function(event) {
-    if (event.key === 'Enter') {
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
         sendMessage();
     }
 });
