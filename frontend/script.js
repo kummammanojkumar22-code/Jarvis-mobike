@@ -7,7 +7,20 @@ const MODEL = "gemini-3.8-flash";
 const API_URL =
 `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
-let API_KEY = "";
+// Load saved API key
+let API_KEY = localStorage.getItem("jarvis_api_key") || "";
+
+// Ask for key only if not already saved
+if (!API_KEY) {
+    API_KEY = prompt("Enter your Gemini API Key:");
+
+    if (API_KEY && API_KEY.trim()) {
+        API_KEY = API_KEY.trim();
+        localStorage.setItem("jarvis_api_key", API_KEY);
+    } else {
+        API_KEY = "";
+    }
+}
 
 document.getElementById('send').onclick = async () => {
 
@@ -16,15 +29,8 @@ document.getElementById('send').onclick = async () => {
     if (!t) return;
 
     if (!API_KEY) {
-        API_KEY = prompt("Enter your Gemini API Key:");
-
-        if (!API_KEY || !API_KEY.trim()) {
-            API_KEY = "";
-            add("J.A.R.V.I.S: API key is required.", "ai");
-            return;
-        }
-
-        API_KEY = API_KEY.trim();
+        add("J.A.R.V.I.S: API key missing. Reload the page to enter it.", "ai");
+        return;
     }
 
     add('YOU: ' + t, 'user');
@@ -45,13 +51,9 @@ document.getElementById('send').onclick = async () => {
             },
 
             body: JSON.stringify({
-
                 contents: [{
-                    parts: [{
-                        text: t
-                    }]
+                    parts: [{ text: t }]
                 }]
-
             })
 
         });
