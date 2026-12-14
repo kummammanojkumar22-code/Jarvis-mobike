@@ -1,102 +1,73 @@
 
 const chat = document.getElementById('chat');
 const input = document.getElementById('msg');
+const sendButton = document.getElementById('send');
 
-const MODEL = "gemini-3.8-flash";
-
-const API_URL =
-`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
-
-// Load saved API key
-let API_KEY = localStorage.getItem("jarvis_api_key") || "";
-
-// Ask for key only if not already saved
-if (!API_KEY) {
-    API_KEY = prompt("Enter your Gemini API Key:");
-
-    if (API_KEY && API_KEY.trim()) {
-        API_KEY = API_KEY.trim();
-        localStorage.setItem("jarvis_api_key", API_KEY);
-    } else {
-        API_KEY = "";
-    }
-}
-
-document.getElementById('send').onclick = async () => {
-
+async function sendMessage() {
     const t = input.value.trim();
 
     if (!t) return;
 
-    if (!API_KEY) {
-        add("J.A.R.V.I.S: API key missing. Reload the page to enter it.", "ai");
-        return;
-    }
-
     add('YOU: ' + t, 'user');
-
     input.value = '';
 
-    const loading = add('J.A.R.V.I.S: Processing...', 'ai');
+    const loadingMessage = add('J.A.R.V.I.S: Thinking...', 'ai');
+
+    sendButton.disabled = true;
 
     try {
-
-        const res = await fetch(API_URL, {
-
-            method: "POST",
-
+        const response = await fetch('http://localhost:11434/api/chat', {
+            method: 'POST',
             headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": API_KEY
+                'Content-Type': 'application/json'
             },
-
             body: JSON.stringify({
-                contents: [{
-                    parts: [{ text: t }]
-                }]
+                model: 'qwen2.5:0.5b',
+                messages: [
+                    {
+                        role: 'system',
+                        content: 'You are J.A.R.V.I.S, a helpful AI assistant. Address the user as Boss. Give clear and useful answers.'
+                    },
+                    {
+                        role: 'user',
+                        content: t
+                    }
+                ],
+                stream: false
             })
-
         });
 
-        const data = await res.json();
-
-        if (!res.ok) {
-            throw new Error(
-                data.error?.message || "API Error: " + res.status
-            );
+        if (!response.ok) {
+            throw new Error('Ollama API error: ' + response.status);
         }
 
-        const answer = data.candidates?.[0]?.content?.parts
-            ?.map(part => part.text || "")
-            .join("")
-            .trim();
+        const data = await response.json();
 
-        if (!answer) {
-            throw new Error("No response received from Gemini.");
-        }
-
-        loading.innerText = 'J.A.R.V.I.S: ' + answer;
+        loadingMessage.innerText =
+            'J.A.R.V.I.S: ' + data.message.content;
 
     } catch (error) {
-
-        loading.innerText =
-            'J.A.R.V.I.S: ERROR - ' + error.message;
-
+        loadingMessage.innerText =
+            'J.A.R.V.I.S: Unable to connect to local AI. Make sure Ollama is running.';
+        console.error(error);
     }
 
-};
+    sendButton.disabled = false;
+}
 
 function add(text, who) {
-
     const d = document.createElement('div');
-
     d.className = 'msg ' + who;
-
     d.innerText = text;
-
     chat.appendChild(d);
-
     chat.scrollTop = chat.scrollHeight;
-
     return d;
 }
+
+sendButton.onclick = sendMessage;
+
+input.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+});
