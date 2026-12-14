@@ -1,34 +1,42 @@
+
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>J.A.R.V.I.S Brain Test</title>
-
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S</title>
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <h1>J.A.R.V.I.S</h1>
+<header>
+<h1>J.A.R.V.I.S</h1>
+<p>MOBILE EDITION</p>
+</header>
 
-    <div id="status">BRAIN: NOT CONNECTED</div>
+<div class="core">
+<div class="ring r1"></div>
+<div class="ring r2"></div>
+<div class="center"></div>
+</div>
 
-    <input
-        type="password"
-        id="apiKey"
-        placeholder="Enter your Gemini API Key"
-    >
+<p class="core-text">CORE ACTIVE</p>
 
-    <textarea id="prompt" rows="4">Hello J.A.R.V.I.S</textarea>
+<div class="status">
+<h2>SYSTEM STATUS</h2>
+<div class="row"><span>AI CORE</span><b class="on">● ONLINE</b></div>
+<div class="row"><span>NETWORK</span><b class="on">● ONLINE</b></div>
+<div class="row"><span>VOICE</span><b class="off">○ LOCKED</b></div>
+<div class="row"><span>MEMORY</span><b class="off">○ LOCKED</b></div>
+</div>
 
-    <button onclick="ask()">SEND REQUEST</button>
+<div class="chat" id="chat"></div>
 
-    <div id="reply">Waiting for response...</div>
+<div class="input-area">
+<input id="msg" placeholder="Ask J.A.R.V.I.S...">
+<button id="send">SEND</button>
+</div>
 
-    <script src="script.js"></script>
-
+<script src="script.js"></script>
 </body>
 </html>
