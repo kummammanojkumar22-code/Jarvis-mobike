@@ -1,108 +1,100 @@
-// GEMINI MODEL
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('msg');
+
 const MODEL = "gemini-3.8-flash";
 
-async function ask() {
+const API_URL =
+`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
-    const API_KEY = document.getElementById("apiKey").value.trim();
+let API_KEY = "";
 
-    const prompt = document.getElementById("prompt").value;
+document.getElementById('send').onclick = async () => {
 
-    const reply = document.getElementById("reply");
+    const t = input.value.trim();
 
-    const status = document.getElementById("status");
-
-
-    // CHECK API KEY
+    if (!t) return;
 
     if (!API_KEY) {
-        reply.innerText = "ERROR: Please enter your Gemini API key.";
-        return;
+        API_KEY = prompt("Enter your Gemini API Key:");
+
+        if (!API_KEY || !API_KEY.trim()) {
+            API_KEY = "";
+            add("J.A.R.V.I.S: API key is required.", "ai");
+            return;
+        }
+
+        API_KEY = API_KEY.trim();
     }
 
-    if (!prompt.trim()) {
-        reply.innerText = "ERROR: Please enter a message.";
-        return;
-    }
+    add('YOU: ' + t, 'user');
 
+    input.value = '';
 
-    reply.innerText = "PROCESSING...";
-
-    status.innerText = "CONNECTING...";
-
+    const loading = add('J.A.R.V.I.S: Processing...', 'ai');
 
     try {
 
-        const res = await fetch(
+        const res = await fetch(API_URL, {
 
-            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+            method: "POST",
 
-            {
-                method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": API_KEY
+            },
 
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": API_KEY
-                },
+            body: JSON.stringify({
 
-                body: JSON.stringify({
+                contents: [{
+                    parts: [{
+                        text: t
+                    }]
+                }]
 
-                    contents: [
-                        {
-                            parts: [
-                                {
-                                    text: prompt
-                                }
-                            ]
-                        }
-                    ]
+            })
 
-                })
-
-            }
-
-        );
-
+        });
 
         const data = await res.json();
 
-
-        // CHECK RESPONSE
-
         if (!res.ok) {
-
             throw new Error(
                 data.error?.message || "API Error: " + res.status
             );
-
         }
 
+        const answer = data.candidates?.[0]?.content?.parts
+            ?.map(part => part.text || "")
+            .join("")
+            .trim();
 
-        if (data.candidates && data.candidates[0]) {
-
-            reply.innerText =
-                data.candidates[0].content.parts
-                .map(part => part.text || "")
-                .join("");
-
-            status.innerText = "✓ BRAIN ONLINE";
-
-            status.style.color = "#0f0";
-
-        } else {
-
-            reply.innerText = "ERROR: No response received.";
-
+        if (!answer) {
+            throw new Error("No response received from Gemini.");
         }
 
+        loading.innerText = 'J.A.R.V.I.S: ' + answer;
 
-    } catch (e) {
+    } catch (error) {
 
-        reply.innerText = "NETWORK ERROR: " + e.message;
-
-        status.innerText = "CONNECTION FAILED";
-
-        status.style.color = "#f00";
+        loading.innerText =
+            'J.A.R.V.I.S: ERROR - ' + error.message;
 
     }
 
+};
+
+function add(text, who) {
+
+    const d = document.createElement('div');
+
+    d.className = 'msg ' + who;
+
+    d.innerText = text;
+
+    chat.appendChild(d);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    return d;
 }
