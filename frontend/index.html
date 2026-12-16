@@ -1,89 +1,141 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>J.A.R.V.I.S - Mobile Edition</title>
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>J.A.R.V.I.S - Personal AI Assistant</title>
 
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
     <!-- HEADER -->
+
     <header>
+
         <h1>J.A.R.V.I.S</h1>
-        <p>MOBILE EDITION</p>
+
+        <p>PERSONAL AI ASSISTANT</p>
+
     </header>
 
-    <!-- AI CORE -->
+
+    <!-- CORE ANIMATION -->
+
     <div class="core">
+
         <div class="ring r1"></div>
+
         <div class="ring r2"></div>
-        <div class="ring r3"></div>
+
         <div class="center"></div>
+
     </div>
 
-    <p class="core-text">CORE ACTIVE</p>
+    <p class="core-text">SYSTEM READY</p>
+
 
     <!-- SYSTEM STATUS -->
+
     <div class="status">
 
-        <h2>SYSTEM STATUS</h2>
+        <h2>SYSTEM DIAGNOSTICS</h2>
 
         <div class="row">
-            <span>AI CORE</span>
+
+            <span>AI ENGINE</span>
+
+            <b class="on">● OPERATIONAL</b>
+
+        </div>
+
+        <div class="row">
+
+            <span>CONNECTION</span>
+
             <b class="on">● ONLINE</b>
+
         </div>
 
         <div class="row">
-            <span>NETWORK</span>
-            <b class="off" id="network-status">○ WAITING</b>
+
+            <span>VOICE INTERFACE</span>
+
+            <b class="on">● READY</b>
+
         </div>
 
         <div class="row">
-            <span>VOICE</span>
-            <b class="off" id="voice-status">○ CHECKING</b>
-        </div>
 
-        <div class="row">
-            <span>MEMORY</span>
-            <b class="off">○ LOCKED</b>
+            <span>LONG-TERM MEMORY</span>
+
+            <b class="on">● ACTIVE</b>
+
         </div>
 
     </div>
 
-    <!-- CHAT -->
+
+    <!-- CHAT DISPLAY -->
+
     <div class="chat" id="chat">
 
-        <div class="msg ai">
-            J.A.R.V.I.S: Systems initialized. How can I help you?
-        </div>
-
     </div>
 
+
     <!-- INPUT AREA -->
+
     <div class="input-area">
 
         <input
             type="text"
             id="msg"
-            placeholder="Ask J.A.R.V.I.S..."
-            autocomplete="off"
+            placeholder="Enter a command for J.A.R.V.I.S..."
         >
 
-        <button id="send">SEND</button>
+        <button id="send">
+            EXECUTE
+        </button>
 
-        <button id="mic-btn">MIC</button>
+        <button
+            id="mic-btn"
+            aria-label="Activate voice input"
+        >
+            MIC
+        </button>
+
+        <button
+            id="cam-btn"
+            aria-label="Analyze image"
+        >
+            CAMERA
+        </button>
+
+        <button id="clear-btn">
+            CLEAR MEMORY
+        </button>
+
+        <input
+            id="img-input"
+            type="file"
+            accept="image/*"
+            style="display: none;"
+        >
 
     </div>
 
-    <p class="footer">J.A.R.V.I.S AI SYSTEM | VERSION 1.0</p>
+
+    <!-- JAVASCRIPT -->
 
     <script src="script.js"></script>
 
 </body>
-</html>
 
+</html>
