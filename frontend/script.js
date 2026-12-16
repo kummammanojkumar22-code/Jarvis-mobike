@@ -1,46 +1,84 @@
 
-// ===== 1. API KEY =====
+// ======================================
+// J.A.R.V.I.S - GEMINI AI SYSTEM
+// ======================================
+
+// 1. API KEY
 const API_KEY = "YOUR_GEMINI_API_KEY";
 
-// ===== 2. SMART MODELS =====
+// 2. GEMINI MODELS
 const MODELS = [
     "gemini-2.5-flash",
     "gemini-2.0-flash"
 ];
 
+// 3. HTML ELEMENTS
 const chat = document.getElementById("chat");
 const input = document.getElementById("msg");
+
+const sendBtn = document.getElementById("send");
 const micBtn = document.getElementById("mic-btn");
 
-// ===== 3. GEMINI BRAIN =====
+const networkStatus =
+    document.getElementById("network-status");
+
+const voiceStatus =
+    document.getElementById("voice-status");
+
+// 4. CONVERSATION HISTORY
+const conversation = [];
+
+// ======================================
+// 5. GEMINI AI CONNECTION
+// ======================================
+
 async function callGemini(promptText) {
 
-    let lastErr;
+    let lastError;
 
     for (const model of MODELS) {
 
         try {
 
-            const res = await fetch(
+            const contents = [
+                ...conversation,
+                {
+                    role: "user",
+                    parts: [{ text: promptText }]
+                }
+            ];
+
+            const response = await fetch(
                 `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`,
                 {
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify({
-                        contents: [{
-                            parts: [{ text: promptText }]
-                        }]
+                        systemInstruction: {
+                            parts: [{
+                                text: "You are J.A.R.V.I.S, an intelligent personal AI assistant. Give clear, helpful and concise answers."
+                            }]
+                        },
+                        contents: contents,
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 2048
+                        }
                     })
                 }
             );
 
-            const data = await res.json();
+            const data = await response.json();
 
-            if (!res.ok || data.error) {
+            if (!response.ok || data.error) {
+
                 throw new Error(
-                    data.error?.message || `HTTP Error ${res.status}`
+                    data.error?.message ||
+                    `HTTP Error ${response.status}`
                 );
             }
 
@@ -50,34 +88,78 @@ async function callGemini(promptText) {
                 .join("");
 
             if (!reply) {
-                throw new Error("Gemini returned an empty response");
+
+                throw new Error(
+                    "Gemini returned an empty response."
+                );
             }
+
+            networkStatus.innerText = "● ONLINE";
+            networkStatus.className = "on";
 
             return reply;
 
         } catch (error) {
 
-            lastErr = error;
-            console.error(model, error);
+            lastError = error;
 
-            // Try next model
+            console.error(
+                "Model failed:",
+                model,
+                error
+            );
+
+            networkStatus.innerText = "○ RETRYING";
+            networkStatus.className = "off";
         }
     }
 
-    throw lastErr || new Error("All Gemini models failed");
+    networkStatus.innerText = "○ OFFLINE";
+    networkStatus.className = "off";
+
+    throw lastError ||
+        new Error("All Gemini models failed.");
 }
 
-// ===== 4. ASK GEMINI =====
+// ======================================
+// 6. ASK JARVIS
+// ======================================
+
 async function askGemini(promptText) {
 
-    const message = add("J.A.R.V.I.S: Thinking...", "ai");
+    const message = add(
+        "J.A.R.V.I.S: Thinking...",
+        "ai"
+    );
+
+    sendBtn.disabled = true;
+    micBtn.disabled = true;
 
     try {
 
         const reply = await callGemini(promptText);
 
-        message.innerText = "J.A.R.V.I.S: " + reply;
+        message.innerText =
+            "J.A.R.V.I.S: " + reply;
 
+        // Save conversation history
+        conversation.push(
+            {
+                role: "user",
+                parts: [{ text: promptText }]
+            },
+            {
+                role: "model",
+                parts: [{ text: reply }]
+            }
+        );
+
+        // Keep history within a reasonable size
+        if (conversation.length > 20) {
+            conversation.splice(0, 2);
+        }
+
+        // Speak AI response
         speak(reply);
 
     } catch (error) {
@@ -86,10 +168,18 @@ async function askGemini(promptText) {
             "J.A.R.V.I.S: ERROR - " + error.message;
 
         console.error(error);
+
+    } finally {
+
+        sendBtn.disabled = false;
+        micBtn.disabled = false;
     }
 }
 
-// ===== 5. SPEECH RECOGNITION =====
+// ======================================
+// 7. SPEECH RECOGNITION
+// ======================================
+
 const SR =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
@@ -104,59 +194,88 @@ if (SR) {
     rec.continuous = false;
     rec.interimResults = false;
 
-    rec.onresult = (e) => {
+    voiceStatus.innerText = "● ONLINE";
+    voiceStatus.className = "on";
 
-        const t = e.results[0][0].transcript;
+    rec.onresult = (event) => {
 
-        add("YOU: " + t, "user");
+        const text =
+            event.results[0][0].transcript;
 
-        askGemini(t);
+        add("YOU: " + text, "user");
+
+        askGemini(text);
     };
 
-    rec.onerror = (e) => {
-        console.error("Voice error:", e.error);
+    rec.onerror = (event) => {
+
+        console.error(
+            "Voice error:",
+            event.error
+        );
+
         micBtn.innerText = "MIC";
     };
 
     rec.onend = () => {
+
         micBtn.innerText = "MIC";
+        micBtn.disabled = false;
     };
 
     micBtn.onclick = () => {
 
         try {
+
             rec.start();
+
             micBtn.innerText = "LISTENING...";
-        } catch (e) {
-            console.error(e);
+
+        } catch (error) {
+
+            console.error(error);
         }
     };
 
 } else {
 
+    voiceStatus.innerText = "○ UNSUPPORTED";
+    voiceStatus.className = "off";
+
     micBtn.disabled = true;
-    micBtn.innerText = "VOICE NOT SUPPORTED";
+    micBtn.innerText = "NO VOICE";
 }
 
-// ===== 6. TEXT TO SPEECH =====
+// ======================================
+// 8. TEXT TO SPEECH
+// ======================================
+
 let voices = [];
 
 function loadVoices() {
+
     voices = speechSynthesis.getVoices();
 }
 
 loadVoices();
 
-speechSynthesis.onvoiceschanged = loadVoices;
+speechSynthesis.onvoiceschanged =
+    loadVoices;
 
 function speak(text) {
 
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
     speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance =
+        new SpeechSynthesisUtterance(text);
 
     utterance.rate = 1.05;
     utterance.pitch = 0.85;
+    utterance.volume = 1;
 
     const voice = voices.find(v =>
         v.lang.startsWith("en")
@@ -169,26 +288,47 @@ function speak(text) {
     speechSynthesis.speak(utterance);
 }
 
-// ===== 7. TEXT SEND BUTTON =====
-document.getElementById("send").onclick = () => {
+// ======================================
+// 9. SEND MESSAGE
+// ======================================
 
-    const t = input.value.trim();
+function sendMessage() {
 
-    if (!t) return;
+    const text = input.value.trim();
 
-    add("YOU: " + t, "user");
+    if (!text || sendBtn.disabled) {
+        return;
+    }
+
+    add("YOU: " + text, "user");
 
     input.value = "";
 
-    askGemini(t);
-};
+    askGemini(text);
+}
 
-// ===== 8. ADD MESSAGE =====
+sendBtn.onclick = sendMessage;
+
+// ENTER KEY
+input.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+
+        sendMessage();
+    }
+});
+
+// ======================================
+// 10. ADD CHAT MESSAGE
+// ======================================
+
 function add(text, type) {
 
-    const div = document.createElement("div");
+    const div =
+        document.createElement("div");
 
     div.className = "msg " + type;
+
     div.innerText = text;
 
     chat.appendChild(div);
@@ -197,3 +337,11 @@ function add(text, type) {
 
     return div;
 }
+
+// ======================================
+// 11. INITIALIZATION
+// ======================================
+
+console.log("J.A.R.V.I.S initialized.");
+console.log("AI core ready.");
+
