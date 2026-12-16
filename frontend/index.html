@@ -1,31 +1,89 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>J.A.R.V.I.S</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>J.A.R.V.I.S - Mobile Edition</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header><h1>J.A.R.V.I.S</h1><p>MOBILE EDITION</p></header>
-<div class="core">
-<div class="ring r1"></div>
-<div class="ring r2"></div>
-<div class="center"></div>
-</div>
-<p class="core-text">CORE ACTIVE</p>
-<div class="status">
-<h2>SYSTEM STATUS</h2>
-<div class="row"><span>AI CORE</span><b class="on">● ONLINE</b></div>
-<div class="row"><span>NETWORK</span><b class="on">● ONLINE</b></div>
-<div class="row"><span>VOICE</span><b class="off">○ LOCKED</b></div>
-<div class="row"><span>MEMORY</span><b class="off">○ LOCKED</b></div>
-</div>
-<div class="chat" id="chat"></div>
-<div class="input-area">
-<input id="msg" placeholder="Ask J.A.R.V.I.S...">
-<button id="send">SEND</button>
-</div>
-<script src="script.js"></script>
+
+    <!-- HEADER -->
+    <header>
+        <h1>J.A.R.V.I.S</h1>
+        <p>MOBILE EDITION</p>
+    </header>
+
+    <!-- AI CORE -->
+    <div class="core">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="center"></div>
+    </div>
+
+    <p class="core-text">CORE ACTIVE</p>
+
+    <!-- SYSTEM STATUS -->
+    <div class="status">
+
+        <h2>SYSTEM STATUS</h2>
+
+        <div class="row">
+            <span>AI CORE</span>
+            <b class="on">● ONLINE</b>
+        </div>
+
+        <div class="row">
+            <span>NETWORK</span>
+            <b class="off" id="network-status">○ WAITING</b>
+        </div>
+
+        <div class="row">
+            <span>VOICE</span>
+            <b class="off" id="voice-status">○ CHECKING</b>
+        </div>
+
+        <div class="row">
+            <span>MEMORY</span>
+            <b class="off">○ LOCKED</b>
+        </div>
+
+    </div>
+
+    <!-- CHAT -->
+    <div class="chat" id="chat">
+
+        <div class="msg ai">
+            J.A.R.V.I.S: Systems initialized. How can I help you?
+        </div>
+
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="msg"
+            placeholder="Ask J.A.R.V.I.S..."
+            autocomplete="off"
+        >
+
+        <button id="send">SEND</button>
+
+        <button id="mic-btn">MIC</button>
+
+    </div>
+
+    <p class="footer">J.A.R.V.I.S AI SYSTEM | VERSION 1.0</p>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
+
